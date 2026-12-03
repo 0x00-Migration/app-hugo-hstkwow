@@ -8,6 +8,10 @@ const studio = document.querySelector("#studio");
 const createSiteInitial = document.querySelector("#create-site-initial");
 const createSiteModal = document.querySelector("#create-site-modal");
 const createSite = document.querySelector("#create-site");
+const siteSettingsBtn = document.querySelector("#site-settings-btn");
+const siteSettingsModal = document.querySelector("#site-settings-modal");
+const siteSettingsForm = document.querySelector("#site-settings-form");
+const cancelSiteSettings = document.querySelector("#cancel-site-settings");
 const toggleCreateSite = document.querySelector("#toggle-create-site");
 const cancelCreateSite = document.querySelector("#cancel-create-site");
 const newPostBtn = document.querySelector("#new-post-btn");
@@ -26,6 +30,7 @@ const dirtyIndicator = document.querySelector("#dirty-indicator");
 const autoSaveToggle = document.querySelector("#auto-save");
 const postTitleInput = document.querySelector("#post-title");
 const postDraft = document.querySelector("#post-draft");
+const postDate = document.querySelector("#post-date");
 const postTags = document.querySelector("#post-tags");
 const editor = document.querySelector("#editor");
 const editorStats = document.querySelector("#editor-stats");
@@ -143,6 +148,7 @@ function splitSource(raw, fallbackTitle = "") {
   let title = fallbackTitle;
   let draft = false;
   let tags = [];
+  let date = "";
   const extra = [];
   let body = raw;
 
@@ -157,6 +163,11 @@ function splitSource(raw, fallbackTitle = "") {
         try { title = JSON.parse(tMatch[1]); } catch { /* ignore */ }
         continue;
       }
+      const dateMatch = trimmed.match(/^date\s*=\s*("(?:[^"\\]|\\.)*"|[^\s#]+)$/);
+      if (dateMatch) {
+        date = dateMatch[1].replace(/^["']|["']$/g, "");
+        continue;
+      }
       const dMatch = trimmed.match(/^draft\s*=\s*(true|false)$/);
       if (dMatch) {
         draft = dMatch[1] === "true";
@@ -169,7 +180,7 @@ function splitSource(raw, fallbackTitle = "") {
       }
       extra.push(line);
     }
-    return { title, draft, tags, extra, body };
+    return { title, draft, tags, date, extra, body };
   }
 
   const yaml = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -177,21 +188,25 @@ function splitSource(raw, fallbackTitle = "") {
     body = raw.slice(yaml[0].length).replace(/^\r?\n/, "");
     const tLine = yaml[1].match(/^title:\s*(.+)$/m)?.[1]?.trim();
     if (tLine) title = tLine.replace(/^["']|["']$/g, "");
+    const dateLine = yaml[1].match(/^date:\s*(.+)$/m)?.[1]?.trim();
+    if (dateLine) date = dateLine.replace(/^["']|["']$/g, "");
     const dLine = yaml[1].match(/^draft:\s*(true|false)\s*$/m)?.[1];
     if (dLine) draft = dLine === "true";
     const tagLine = yaml[1].match(/^tags:\s*\[([^\]]*)\]\s*$/m)?.[1];
     if (tagLine) tags = tagLine.split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
-    return { title, draft, tags, extra, body };
+    return { title, draft, tags, date, extra, body };
   }
 
-  return { title, draft, tags, extra, body };
+  return { title, draft, tags, date, extra, body };
 }
 
 function composeSource() {
   if (!activePostId) return "";
   const title = postTitleInput.value.trim() || "无标题文章";
   const tags = postTags.value.split(/[,，]+/).map((t) => t.trim()).filter(Boolean);
+  const dateVal = postDate.value.trim();
   const lines = ["+++", `title = ${JSON.stringify(title)}`];
+  if (dateVal) lines.push(`date = ${JSON.stringify(dateVal)}`);
   if (postDraft.checked) lines.push("draft = true");
   if (tags.length) lines.push(`tags = ${JSON.stringify(tags)}`);
   for (const extra of extraFrontmatterLines) lines.push(extra);
@@ -221,6 +236,7 @@ function scheduleAutoSave() {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!confirmModal.hidden) closeConfirm();
+    else if (!siteSettingsModal.hidden) siteSettingsModal.hidden = true;
     else if (!createSiteModal.hidden) createSiteModal.hidden = true;
   }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
@@ -250,11 +266,13 @@ async function run(work, { lockInputs = true } = {}) {
 }
 
 const allowedTags = new Set(
-  "A ARTICLE B BLOCKQUOTE BR CODE DD DEL DIV DL DT EM FOOTER H1 H2 H3 H4 H5 H6 HEADER HR I IMG LI NAV OL P PRE S SECTION SPAN STRONG SUB SUP TABLE TBODY TD TH THEAD TR UL".split(" "),
+  "A ARTICLE ASIDE B BLOCKQUOTE BR CODE DD DEL DETAILS DIV DL DT EM FOOTER H1 H2 H3 H4 H5 H6 HEADER HR I IMG LI NAV OL P PRE S SECTION SPAN STRONG SUB SUMMARY SUP TABLE TBODY TD TH THEAD TIME TR UL".split(" "),
 );
 const allowedClasses = new Set([
-  "badge", "tags", "tag", "site-header", "site-nav", "site-footer",
-  "article-header", "post-list", "post-card", "post-meta", "summary", "read-more", "lead",
+  "badge", "tags", "tag", "top-nav", "site-brand", "nav-links", "site-header", "site-desc",
+  "site-nav", "site-footer", "article-header", "article-body", "toc-box", "post-list",
+  "post-card", "post-meta", "summary", "read-more", "lead", "archive-group", "archive-list",
+  "tag-cloud", "tag-pill", "pager",
 ]);
 
 async function renderSite(path, modeText = "实时预览") {
@@ -277,20 +295,32 @@ async function renderSite(path, modeText = "实时预览") {
           container.append(document.createTextNode(item.textContent));
         } else if (allowedTags.has(item.tagName)) {
           const element = document.createElement(item.tagName.toLowerCase());
+          if (item.id && /^H[1-6]$/.test(item.tagName)) element.id = `pv-${item.id}`;
+          if (item.tagName === "DETAILS" && item.hasAttribute("open")) element.open = true;
           if (item.classList) {
             for (const cls of item.classList) {
               if (allowedClasses.has(cls)) element.classList.add(cls);
             }
           }
           if (item.tagName === "A" && item.getAttribute("href")) {
-            const link = new URL(item.getAttribute("href"), new URL(path, window.location.href));
-            if (link.origin === window.location.origin && (link.pathname.startsWith("/preview/") || link.pathname.startsWith("/built/"))) {
-              element.href = link.pathname + link.search;
+            const rawHref = item.getAttribute("href");
+            if (rawHref.startsWith("#")) {
+              element.href = rawHref;
               element.addEventListener("click", (event) => {
                 event.preventDefault();
-                const isBuilt = element.getAttribute("href").startsWith("/built/");
-                void renderSite(element.getAttribute("href"), isBuilt ? "静态构建预览" : "实时预览");
+                const target = preview.querySelector(`#pv-${CSS.escape(rawHref.slice(1))}`);
+                target?.scrollIntoView({ behavior: "smooth", block: "start" });
               });
+            } else {
+              const link = new URL(rawHref, new URL(path, window.location.href));
+              if (link.origin === window.location.origin && (link.pathname.startsWith("/preview/") || link.pathname.startsWith("/built/"))) {
+                element.href = link.pathname + link.search;
+                element.addEventListener("click", (event) => {
+                  event.preventDefault();
+                  const isBuilt = element.getAttribute("href").startsWith("/built/");
+                  void renderSite(element.getAttribute("href"), isBuilt ? "静态构建预览" : "实时预览");
+                });
+              }
             }
           } else if (item.tagName === "IMG" && item.getAttribute("src")) {
             const imgUrl = new URL(item.getAttribute("src"), new URL(path, window.location.href));
@@ -725,6 +755,7 @@ function applyLoadedSource(rawSource, fallbackTitle = "") {
   const parsed = splitSource(rawSource, fallbackTitle);
   postTitleInput.value = parsed.title;
   postDraft.checked = parsed.draft;
+  postDate.value = parsed.date ? parsed.date.slice(0, 10) : "";
   postTags.value = parsed.tags.join(", ");
   extraFrontmatterLines = parsed.extra;
   editor.value = parsed.body;
@@ -740,6 +771,7 @@ async function loadPost() {
   if (!activePostId) {
     postTitleInput.value = "";
     postDraft.checked = false;
+    postDate.value = "";
     postTags.value = "";
     extraFrontmatterLines = [];
     editor.value = "";
@@ -826,6 +858,38 @@ createSiteInitial.addEventListener("submit", (event) => {
 createSite.addEventListener("submit", (event) => {
   event.preventDefault();
   void handleCreateSiteForm(createSite);
+});
+
+siteSettingsBtn.addEventListener("click", () => {
+  if (busy || !site) return;
+  const current = siteList.find((s) => s.id === site);
+  if (!current) return;
+  siteSettingsForm.elements.title.value = current.title || "";
+  siteSettingsForm.elements.description.value = current.description || "";
+  siteSettingsForm.elements.author.value = current.author || "";
+  siteSettingsModal.hidden = false;
+  siteSettingsForm.elements.title.focus();
+});
+
+cancelSiteSettings.addEventListener("click", () => {
+  siteSettingsModal.hidden = true;
+  siteSettingsBtn.focus();
+});
+
+siteSettingsForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!site) return;
+  const fields = Object.fromEntries(new FormData(siteSettingsForm));
+  void run(async () => {
+    const updated = await api(`/${site}`, "PATCH", fields);
+    const entry = siteList.find((s) => s.id === site);
+    if (entry) Object.assign(entry, updated);
+    const opt = sites.selectedOptions[0];
+    if (opt) opt.textContent = updated.title;
+    siteSettingsModal.hidden = true;
+    await refreshPreview(activePostId || "");
+    say("站点信息已更新并刷新预览。");
+  });
 });
 
 toggleCreateSite.addEventListener("click", () => {
@@ -976,6 +1040,7 @@ deletePostBtn.addEventListener("click", () => {
 
 postTitleInput.addEventListener("input", syncDirtyState);
 postDraft.addEventListener("change", syncDirtyState);
+postDate.addEventListener("change", syncDirtyState);
 postTags.addEventListener("input", syncDirtyState);
 editor.addEventListener("input", updateEditorInsights);
 

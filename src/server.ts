@@ -65,10 +65,29 @@ function siteDirectory(id: string) {
   return join(workspace, id);
 }
 
+type SiteConfig = {
+  title: string;
+  theme: string[];
+  languageCode?: string;
+  hasCJKLanguage?: boolean;
+  disableKinds?: string[];
+  params?: { description?: string; author?: string };
+};
+
+const archivesFrontmatter = `+++\ntitle = "归档"\nlayout = "archives"\nurl = "/archives/"\n+++\n`;
+
+async function ensureArchivesPage(directory: string) {
+  const archivesPath = join(directory, "content", "archives.md");
+  if (!await Bun.file(archivesPath).exists()) {
+    await mkdir(join(directory, "content"), { recursive: true });
+    await saveFile(archivesPath, archivesFrontmatter);
+  }
+}
+
 async function siteConfig(directory: string) {
   try {
     const path = join(directory, "hugo.json");
-    const config = JSON.parse(await readFile(path, "utf8")) as { title: string; theme: string[]; hasCJKLanguage?: boolean };
+    const config = JSON.parse(await readFile(path, "utf8")) as SiteConfig;
     let dirty = false;
     if (!Array.isArray(config.theme) || !allowedThemes.has(config.theme[0] || "")) {
       config.theme = ["paper"];
@@ -78,7 +97,16 @@ async function siteConfig(directory: string) {
       config.hasCJKLanguage = true;
       dirty = true;
     }
+    if (Array.isArray(config.disableKinds) && (config.disableKinds.includes("taxonomy") || config.disableKinds.includes("term"))) {
+      config.disableKinds = config.disableKinds.filter((k) => k !== "taxonomy" && k !== "term");
+      dirty = true;
+    }
+    if (!config.params) {
+      config.params = { description: "", author: "" };
+      dirty = true;
+    }
     if (dirty) await saveFile(path, JSON.stringify(config));
+    await ensureArchivesPage(directory);
     return config;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") throw new RequestError("站点不存在。", 404);
@@ -86,28 +114,40 @@ async function siteConfig(directory: string) {
   }
 }
 
+function optionalText(input: unknown, maxLen = 200) {
+  if (typeof input !== "string") return "";
+  return input.trim().slice(0, maxLen);
+}
+
 async function createSite(args: Record<string, unknown>) {
   const title = requiredText(args.title, "站点名称");
   const theme = typeof args.theme === "string" && allowedThemes.has(args.theme) ? args.theme : "";
   if (!theme) throw new RequestError("请选择主题（paper / night / journal）。");
+  const description = optionalText(args.description, 240);
+  const author = optionalText(args.author, 80);
   const id = crypto.randomUUID();
   const directory = siteDirectory(id);
   await mkdir(join(directory, "content"), { recursive: true });
   await mkdir(join(directory, "static", "images"), { recursive: true });
   try {
     await saveFile(join(directory, "hugo.json"), JSON.stringify({
-      title, theme: [theme],
-      languageCode: "zh-CN", hasCJKLanguage: true, disableKinds: ["taxonomy", "term"],
+      title,
+      theme: [theme],
+      languageCode: "zh-CN",
+      hasCJKLanguage: true,
+      params: { description, author },
     }));
+    await ensureArchivesPage(directory);
   } catch (error) {
     await rm(directory, { recursive: true, force: true });
     throw error;
   }
-  return { id, title, theme };
+  return { id, title, theme, description, author };
 }
 
 async function updateSite(id: string, directory: string, args: Record<string, unknown>) {
   const config = await siteConfig(directory);
+  const params = config.params ?? (config.params = { description: "", author: "" });
   let changed = false;
   if (args.title !== undefined) {
     const title = requiredText(args.title, "站点名称");
@@ -125,11 +165,31 @@ async function updateSite(id: string, directory: string, args: Record<string, un
       changed = true;
     }
   }
+  if (args.description !== undefined) {
+    const description = optionalText(args.description, 240);
+    if (description !== (params.description || "")) {
+      params.description = description;
+      changed = true;
+    }
+  }
+  if (args.author !== undefined) {
+    const author = optionalText(args.author, 80);
+    if (author !== (params.author || "")) {
+      params.author = author;
+      changed = true;
+    }
+  }
   if (changed) {
     await saveFile(join(directory, "hugo.json"), JSON.stringify(config));
     if (preview?.site === id) stopPreview();
   }
-  return { id, title: config.title, theme: config.theme[0]! };
+  return {
+    id,
+    title: config.title,
+    theme: config.theme[0]!,
+    description: params.description || "",
+    author: params.author || "",
+  };
 }
 
 async function listSites() {
@@ -138,7 +198,13 @@ async function listSites() {
   const results = await Promise.all(sites.filter((item) => item.isDirectory() && siteId.test(item.name)).map(async (item) => {
     try {
       const config = await siteConfig(siteDirectory(item.name));
-      return { id: item.name, title: config.title, theme: config.theme[0]! };
+      return {
+        id: item.name,
+        title: config.title,
+        theme: config.theme[0]!,
+        description: config.params?.description || "",
+        author: config.params?.author || "",
+      };
     } catch (error) {
       if (error instanceof RequestError && error.status === 404) return null;
       throw error;
@@ -151,6 +217,7 @@ function parsePostMeta(source: string, fallback: string) {
   let title = fallback;
   let draft = false;
   let tags: string[] = [];
+  let date = "";
 
   const toml = source.match(/^\+\+\+\r?\n([\s\S]*?)\r?\n\+\+\+/)?.[1];
   if (toml) {
@@ -158,35 +225,39 @@ function parsePostMeta(source: string, fallback: string) {
     if (titleRaw) {
       try { title = JSON.parse(titleRaw) as string; } catch { /* ignore invalid string */ }
     }
+    const dateRaw = toml.match(/^date\s*=\s*("(?:[^"\\]|\\.)*"|[^\s#]+)\s*$/m)?.[1];
+    if (dateRaw) date = dateRaw.replace(/^["']|["']$/g, "");
     const draftRaw = toml.match(/^draft\s*=\s*(true|false)\s*$/m)?.[1];
     if (draftRaw) draft = draftRaw === "true";
     const tagsRaw = toml.match(/^tags\s*=\s*(\[[^\]]*\])\s*$/m)?.[1];
     if (tagsRaw) {
       try { tags = normalizeTags(JSON.parse(tagsRaw)); } catch { /* ignore invalid array */ }
     }
-    return { title, draft, tags };
+    return { title, draft, tags, date };
   }
 
   const yaml = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
   if (yaml) {
     const titleLine = yaml.match(/^title:\s*(.+)$/m)?.[1]?.trim();
     if (titleLine) title = titleLine.replace(/^["']|["']$/g, "");
+    const dateLine = yaml.match(/^date:\s*(.+)$/m)?.[1]?.trim();
+    if (dateLine) date = dateLine.replace(/^["']|["']$/g, "");
     const draftLine = yaml.match(/^draft:\s*(true|false)\s*$/m)?.[1];
     if (draftLine) draft = draftLine === "true";
     const tagsInline = yaml.match(/^tags:\s*\[([^\]]*)\]\s*$/m)?.[1];
     if (tagsInline) {
       tags = normalizeTags(tagsInline.split(",").map((t) => t.trim().replace(/^["']|["']$/g, "")));
     }
-    return { title, draft, tags };
+    return { title, draft, tags, date };
   }
 
   const heading = source.match(/^#\s+(.+)$/m)?.[1]?.trim();
   if (heading) title = heading;
-  return { title, draft, tags };
+  return { title, draft, tags, date };
 }
 
-function buildFrontmatter(title: string, draft = false, tags: string[] = []) {
-  const lines = ["+++", `title = ${JSON.stringify(title)}`];
+function buildFrontmatter(title: string, draft = false, tags: string[] = [], date = new Date().toISOString()) {
+  const lines = ["+++", `title = ${JSON.stringify(title)}`, `date = ${JSON.stringify(date)}`];
   if (draft) lines.push("draft = true");
   if (tags.length) lines.push(`tags = ${JSON.stringify(tags)}`);
   lines.push("+++");
@@ -293,10 +364,11 @@ async function createPost(directory: string, args: Record<string, unknown>) {
   }
   const draft = args.draft === true;
   const tags = normalizeTags(args.tags);
-  const source = `${buildFrontmatter(title, draft, tags)}\n\n${args.markdown ?? ""}`;
+  const date = typeof args.date === "string" && args.date.trim() ? args.date.trim() : new Date().toISOString();
+  const source = `${buildFrontmatter(title, draft, tags, date)}\n\n${args.markdown ?? ""}`;
   await saveFile(join(directory, "content", id), source);
   await recordSnapshot(directory, id, source);
-  return { id, title, draft, tags, source };
+  return { id, title, draft, tags, date, source };
 }
 
 async function importMarkdownPost(directory: string, args: Record<string, unknown>) {

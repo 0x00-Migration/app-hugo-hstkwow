@@ -6,21 +6,31 @@
   <link rel="stylesheet" href="{{ "site.css" | relURL }}">
 </head>
 <body><main data-theme="night">
+  <nav class="top-nav">
+    <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+    <div class="nav-links">
+      <a href="{{ .Site.Home.RelPermalink }}">首页</a>
+      <a href="{{ "archives/" | relURL }}">归档</a>
+      <a href="{{ "tags/" | relURL }}">标签</a>
+    </div>
+  </nav>
+  {{- $posts := where .Site.RegularPages "Layout" "!=" "archives" -}}
   <header class="site-header">
     <h1>{{ .Site.Title }}</h1>
-    <p class="lead">共 {{ len .Site.RegularPages }} 篇文章 · 基于 Hugo 构建</p>
+    {{ with .Site.Params.description }}<p class="site-desc">{{ . }}</p>{{ end }}
+    <p class="lead">{{ with .Site.Params.author }}作者：{{ . }} · {{ end }}共 {{ len $posts }} 篇文章</p>
   </header>
   <section class="post-list">
-  {{ range .Site.RegularPages.ByTitle }}
+  {{ range $posts.ByDate.Reverse }}
   <article class="post-card">
     <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }} <span class="badge">草稿</span>{{ end }}</h2>
-    <p class="post-meta">约 {{ .WordCount }} 字 · 阅读 {{ .ReadingTime }} 分钟</p>
-    {{ with .Params.tags }}<p class="tags">{{ range . }}<span class="tag">#{{ . }}</span>{{ end }}</p>{{ end }}
+    <p class="post-meta">{{ if not .Date.IsZero }}<time>{{ .Date.Format "2006-01-02" }}</time> · {{ end }}约 {{ .WordCount }} 字 · 阅读 {{ .ReadingTime }} 分钟</p>
+    {{ with .Params.tags }}<p class="tags">{{ range . }}<a class="tag" href="{{ (printf "tags/%s/" (. | urlize)) | relURL }}">#{{ . }}</a>{{ end }}</p>{{ end }}
     <p class="summary">{{ .Summary | plainify | truncate 110 }}</p>
     <p class="read-more"><a href="{{ .RelPermalink }}">阅读全文 →</a></p>
   </article>
   {{ else }}<p class="summary">保存第一篇文章后，它会出现在这里。</p>{{ end }}
   </section>
-  <footer class="site-footer">{{ .Site.Title }} · Powered by Hugo</footer>
+  <footer class="site-footer">{{ .Site.Title }}{{ with .Site.Params.author }} · {{ . }}{{ end }} · Powered by Hugo</footer>
 </main></body>
 </html>

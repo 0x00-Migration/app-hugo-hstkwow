@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>归档 · {{ .Site.Title }}</title>
+  <link rel="stylesheet" href="{{ "site.css" | relURL }}">
+</head>
+<body><main data-theme="paper">
+  <nav class="top-nav">
+    <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+    <div class="nav-links">
+      <a href="{{ .Site.Home.RelPermalink }}">首页</a>
+      <a href="{{ "archives/" | relURL }}">归档</a>
+      <a href="{{ "tags/" | relURL }}">标签</a>
+    </div>
+  </nav>
+  {{- $posts := (where .Site.RegularPages "Layout" "!=" "archives").ByDate.Reverse -}}
+  <header class="site-header">
+    <h1>文章归档</h1>
+    <p class="lead">按时间倒序共收录 {{ len $posts }} 篇文章</p>
+  </header>
+  {{ range $posts.GroupByDate "2006 年 01 月" }}
+  <section class="archive-group">
+    <h2>{{ .Key }}</h2>
+    <ul class="archive-list">
+      {{ range .Pages }}
+      <li>
+        <time>{{ if not .Date.IsZero }}{{ .Date.Format "01-02" }}{{ else }}--{{ end }}</time>
+        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ if .Draft }}<span class="badge">草稿</span>{{ end }}
+      </li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ else }}<p class="summary">暂无归档文章。</p>{{ end }}
+  <footer class="site-footer"><a href="{{ .Site.Home.RelPermalink }}">返回首页</a> · {{ .Site.Title }}</footer>
+</main></body>
+</html>

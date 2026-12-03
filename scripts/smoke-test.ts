@@ -28,9 +28,14 @@ try {
   assert.match(await (await request(preview)).text(), /Hugo 验收站点/);
   assert.match(await (await request(`${preview}site.css`)).text(), /#f8f8f3/);
 
-  const switched = await (await request(api, "PATCH", { theme: "night" })).json();
+  const switched = await (await request(api, "PATCH", { theme: "night", description: "我的技术与实验记录", author: "测试作者" })).json();
   assert.equal(switched.theme, "night");
+  assert.equal(switched.description, "我的技术与实验记录");
+  assert.equal(switched.author, "测试作者");
   assert.match(await (await request(`${preview}site.css`)).text(), /#141a21/);
+  const homeWithMeta = await (await request(preview)).text();
+  assert.match(homeWithMeta, /我的技术与实验记录/);
+  assert.match(homeWithMeta, /测试作者/);
 
   // 2. Upload image asset & verify live preview serves it
   const asset = await (await request(`${api}/assets`, "POST", { filename: "chart.png", dataBase64: tinyPngBase64 })).json();
@@ -96,7 +101,14 @@ try {
   const builtArticle = await (await request(build.path + path)).text();
   assert.match(builtArticle, /href="\.\.\/site\.css"/);
   assert.match(builtArticle, /已保存的测试段落/);
+  assert.match(builtArticle, /文章目录/);
   assert.match(builtArticle, new RegExp(asset.name));
+  const builtArchives = await (await request(`${build.path}archives/`)).text();
+  assert.match(builtArchives, /文章归档/);
+  assert.match(builtArchives, /第一篇/);
+  const builtTags = await (await request(`${build.path}tags/`)).text();
+  assert.match(builtTags, /全部标签/);
+  assert.match(builtTags, /#实验/);
   const builtImg = await request(`${build.path}images/${asset.name}`);
   assert.equal(builtImg.status, 200);
 

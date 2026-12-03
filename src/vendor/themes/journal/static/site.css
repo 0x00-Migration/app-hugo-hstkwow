@@ -5,20 +5,35 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { width: min(100%, 44rem); margin: auto; padding: clamp(1.2rem, 5vw, 3.2rem); overflow-wrap: anywhere; }
-.site-header { margin-bottom: 1.8rem; padding-bottom: 1rem; border-bottom: 2px solid #8a4b2a; text-align: center; }
-.site-header h1 { font-size: clamp(1.9rem, 5vw, 2.5rem); margin: 0 0 .35rem; color: #3d2214; letter-spacing: .04em; }
-.lead { margin: 0; font-family: system-ui, sans-serif; font-size: .86rem; color: #7a6452; }
-.site-nav { margin-bottom: 1.4rem; padding-bottom: .75rem; border-bottom: 1px solid #d5c4b0; font-family: system-ui, sans-serif; font-size: .9rem; }
-.article-header { margin-bottom: 1.5rem; padding-bottom: .9rem; border-bottom: 1px dashed #c8b6a3; }
-.article-header h1 { font-size: clamp(1.65rem, 4.5vw, 2.25rem); margin: 0 0 .4rem; color: #3d2214; }
+main { width: min(100%, 44rem); margin: auto; padding: clamp(1rem, 4.5vw, 2.8rem); overflow-wrap: anywhere; }
+.top-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.6rem; padding-bottom: .75rem; border-bottom: 2px solid #8a4b2a; font-family: system-ui, sans-serif; }
+.site-brand { font-weight: 700; font-size: 1.05rem; color: #3d2214; }
+.nav-links { display: flex; gap: 1rem; font-size: .9rem; }
+.site-header { margin-bottom: 1.7rem; padding: 1.2rem 1.35rem; border-radius: .35rem; background: #fffcf7; border: 1px solid #e3d5c3; text-align: center; }
+.site-header h1 { font-size: clamp(1.75rem, 4.5vw, 2.35rem); margin: 0 0 .35rem; color: #3d2214; letter-spacing: .04em; }
+.site-desc { margin: 0 0 .45rem; font-size: .98rem; color: #5c4838; }
+.lead { margin: 0; font-family: system-ui, sans-serif; font-size: .84rem; color: #7a6452; }
+.article-header { margin-bottom: 1.4rem; padding-bottom: .9rem; border-bottom: 1px dashed #c8b6a3; }
+.article-header h1 { font-size: clamp(1.6rem, 4.5vw, 2.2rem); margin: 0 0 .4rem; color: #3d2214; }
+.toc-box { margin: 0 0 1.4rem; padding: .8rem 1rem; border-radius: .35rem; background: #f6ede0; border: 1px solid #e0cfba; font-family: system-ui, sans-serif; font-size: .88rem; }
+.toc-box summary { cursor: pointer; font-weight: 600; color: #6e371b; }
+.toc-box ul { margin: .45rem 0 0; padding-left: 1.2rem; }
+.toc-box li { margin: .2rem 0; }
 .post-list { display: grid; gap: 1.15rem; }
 .post-card { padding: 1.1rem 1.25rem; background: #fffcf7; border: 1px solid #e3d5c3; border-radius: .35rem; }
 .post-card h2 { margin: 0 0 .3rem; font-size: 1.28rem; }
 .post-meta { margin: 0 0 .45rem; font-family: system-ui, sans-serif; font-size: .8rem; color: #806a58; }
 .summary { margin: .35rem 0 .6rem; font-size: .95rem; color: #4a3b2f; }
 .read-more { margin: 0; font-family: system-ui, sans-serif; font-size: .86rem; font-weight: 500; }
-.site-footer { margin-top: 2.2rem; padding-top: 1rem; border-top: 1px solid #d5c4b0; text-align: center; font-family: system-ui, sans-serif; font-size: .82rem; color: #806a58; }
+.archive-group { margin-bottom: 1.5rem; }
+.archive-group h2 { font-size: 1.12rem; margin: 0 0 .6rem; padding-bottom: .35rem; border-bottom: 1px dashed #c8b6a3; color: #6e371b; }
+.archive-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.archive-list li { display: flex; align-items: baseline; gap: .75rem; }
+.archive-list time { font-family: system-ui, sans-serif; font-size: .82rem; color: #806a58; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.tag-cloud { display: flex; flex-wrap: wrap; gap: .55rem; font-family: system-ui, sans-serif; }
+.tag-pill { display: inline-block; padding: .28rem .72rem; border-radius: .25rem; background: #fffcf7; border: 1px solid #d9c5ae; font-size: .88rem; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px dashed #c8b6a3; font-family: system-ui, sans-serif; font-size: .88rem; }
+.site-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #d5c4b0; text-align: center; font-family: system-ui, sans-serif; font-size: .82rem; color: #806a58; }
 a { color: #8a4b2a; text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: .2em; }
 img { max-width: 100%; height: auto; border: 1px solid #d9c8b4; }

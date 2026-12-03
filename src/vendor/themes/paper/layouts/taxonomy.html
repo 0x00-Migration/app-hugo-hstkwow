@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>标签 · {{ .Site.Title }}</title>
+  <link rel="stylesheet" href="{{ "site.css" | relURL }}">
+</head>
+<body><main data-theme="paper">
+  <nav class="top-nav">
+    <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+    <div class="nav-links">
+      <a href="{{ .Site.Home.RelPermalink }}">首页</a>
+      <a href="{{ "archives/" | relURL }}">归档</a>
+      <a href="{{ "tags/" | relURL }}">标签</a>
+    </div>
+  </nav>
+  <header class="site-header">
+    <h1>全部标签</h1>
+    <p class="lead">共 {{ len .Data.Terms }} 个标签</p>
+  </header>
+  <div class="tag-cloud">
+    {{ range .Data.Terms.ByCount }}
+    <a class="tag-pill" href="{{ .Page.RelPermalink }}">#{{ .Page.Title }} ({{ .Count }})</a>
+    {{ else }}<p class="summary">给文章添加标签后，会在这里自动汇总。</p>{{ end }}
+  </div>
+  <footer class="site-footer"><a href="{{ .Site.Home.RelPermalink }}">返回首页</a> · {{ .Site.Title }}</footer>
+</main></body>
+</html>

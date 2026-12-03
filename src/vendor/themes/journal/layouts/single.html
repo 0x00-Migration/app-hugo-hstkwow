@@ -6,15 +6,44 @@
   <link rel="stylesheet" href="{{ "site.css" | relURL }}">
 </head>
 <body><main data-theme="journal">
-  <nav class="site-nav"><a href="{{ .Site.Home.RelPermalink }}">← 返回 {{ .Site.Title }}</a></nav>
+  <nav class="top-nav">
+    <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+    <div class="nav-links">
+      <a href="{{ .Site.Home.RelPermalink }}">首页</a>
+      <a href="{{ "archives/" | relURL }}">归档</a>
+      <a href="{{ "tags/" | relURL }}">标签</a>
+    </div>
+  </nav>
   <article data-revision="{{ with .File }}{{ readFile (path.Join "content" .Path) | sha256 }}{{ end }}">
     <header class="article-header">
       <h1>{{ .Title }}{{ if .Draft }} <span class="badge">草稿</span>{{ end }}</h1>
-      <p class="post-meta">约 {{ .WordCount }} 字 · 预计阅读 {{ .ReadingTime }} 分钟</p>
-      {{ with .Params.tags }}<p class="tags">{{ range . }}<span class="tag">#{{ . }}</span>{{ end }}</p>{{ end }}
+      <p class="post-meta">{{ if not .Date.IsZero }}<time>{{ .Date.Format "2006-01-02" }}</time> · {{ end }}{{ with .Site.Params.author }}{{ . }} · {{ end }}约 {{ .WordCount }} 字 · 预计阅读 {{ .ReadingTime }} 分钟</p>
+      {{ with .Params.tags }}<p class="tags">{{ range . }}<a class="tag" href="{{ (printf "tags/%s/" (. | urlize)) | relURL }}">#{{ . }}</a>{{ end }}</p>{{ end }}
     </header>
-    {{ .Content }}
+    {{ if and .TableOfContents (strings.Contains .TableOfContents "<li>") }}
+    <aside class="toc-box">
+      <details open>
+        <summary>文章目录</summary>
+        {{ .TableOfContents }}
+      </details>
+    </aside>
+    {{ end }}
+    <div class="article-body">{{ .Content }}</div>
   </article>
+  {{- $posts := (where .Site.RegularPages "Layout" "!=" "archives").ByDate.Reverse -}}
+  {{- $prev := false -}}{{- $next := false -}}
+  {{- range $i, $p := $posts -}}
+    {{- if eq $p.RelPermalink $.RelPermalink -}}
+      {{- if gt $i 0 -}}{{- $prev = index $posts (sub $i 1) -}}{{- end -}}
+      {{- if lt (add $i 1) (len $posts) -}}{{- $next = index $posts (add $i 1) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{ if or $prev $next }}
+  <nav class="pager">
+    <div>{{ with $prev }}<a href="{{ .RelPermalink }}">← 上一篇：{{ .Title }}</a>{{ end }}</div>
+    <div>{{ with $next }}<a href="{{ .RelPermalink }}">下一篇：{{ .Title }} →</a>{{ end }}</div>
+  </nav>
+  {{ end }}
   <footer class="site-footer"><a href="{{ .Site.Home.RelPermalink }}">返回首页</a> · {{ .Site.Title }}</footer>
 </main></body>
 </html>

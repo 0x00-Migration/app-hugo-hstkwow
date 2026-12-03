@@ -90,7 +90,7 @@
       outline-offset: 1px;
     }
 
-    input[type="text"], input[type="search"], select {
+    input[type="text"], input[type="search"], input[type="date"], select {
       padding: .36rem .58rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
@@ -544,22 +544,39 @@
     #preview[data-theme="journal"] header, #preview[data-theme="journal"] nav { border-bottom: 2px solid #8a4b2a; }
     #preview[data-theme="journal"] .badge { background: #ecd5b7; color: #6c3b1b; }
     #preview[data-theme="journal"] .tag { background: #f0e2d0; color: #7a3e20; }
-    #preview .site-header { margin-bottom: 1.3rem; padding-bottom: .8rem; border-bottom: 1px solid #d5dfd7; }
+    #preview .top-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: 1.2rem; padding-bottom: .65rem; border-bottom: 1px solid #d5dfd7; font-family: system-ui, sans-serif; }
+    #preview .site-brand { font-weight: 700; font-size: 1rem; color: inherit; }
+    #preview .nav-links { display: flex; gap: .85rem; font-size: .88rem; }
+    #preview .site-header { margin-bottom: 1.2rem; padding: 1rem 1.15rem; border-radius: .6rem; background: #eff4ef; border: 1px solid #dce6de; }
     #preview .site-header h1 { margin: 0 0 .25rem; }
-    #preview .lead { margin: 0; font-size: .85rem; opacity: .75; }
-    #preview .site-nav { margin-bottom: 1rem; padding-bottom: .6rem; border-bottom: 1px solid #d5dfd7; font-size: .88rem; }
+    #preview .site-desc { margin: 0 0 .35rem; font-size: .92rem; opacity: .9; }
+    #preview .lead { margin: 0; font-size: .82rem; opacity: .75; font-family: system-ui, sans-serif; }
     #preview .article-header { margin-bottom: 1.1rem; padding-bottom: .75rem; border-bottom: 1px solid #e2eae4; }
+    #preview .toc-box { margin: 0 0 1.1rem; padding: .65rem .9rem; border-radius: .5rem; background: #f2f5f0; border: 1px solid #dce6de; font-size: .86rem; font-family: system-ui, sans-serif; }
+    #preview .toc-box summary { cursor: pointer; font-weight: 600; }
+    #preview .toc-box ul { margin: .35rem 0 0; padding-left: 1.15rem; }
     #preview .post-list { display: grid; gap: .85rem; }
     #preview .post-card { padding: .95rem 1.1rem; border-radius: .6rem; background: #ffffff; border: 1px solid #dde6df; }
     #preview .post-card h2 { margin: 0 0 .25rem; font-size: 1.18rem; }
     #preview .post-meta { margin: 0 0 .35rem; font-size: .78rem; opacity: .72; font-family: system-ui, sans-serif; }
     #preview .summary { margin: .3rem 0 .45rem; font-size: .9rem; opacity: .88; }
     #preview .read-more { margin: 0; font-size: .84rem; font-weight: 500; font-family: system-ui, sans-serif; }
+    #preview .archive-group { margin-bottom: 1.2rem; }
+    #preview .archive-group h2 { font-size: 1.02rem; margin: 0 0 .45rem; padding-bottom: .25rem; border-bottom: 1px solid #dce6de; }
+    #preview .archive-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .38rem; }
+    #preview .archive-list li { display: flex; align-items: baseline; gap: .65rem; font-size: .92rem; }
+    #preview .archive-list time { font-size: .8rem; opacity: .72; font-family: system-ui, sans-serif; }
+    #preview .tag-cloud { display: flex; flex-wrap: wrap; gap: .45rem; font-family: system-ui, sans-serif; }
+    #preview .tag-pill { display: inline-block; padding: .24rem .65rem; border-radius: 999px; background: #ffffff; border: 1px solid #cfe0d4; font-size: .85rem; }
+    #preview .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; margin-top: 1.5rem; padding-top: .8rem; border-top: 1px solid #d5dfd7; font-size: .85rem; font-family: system-ui, sans-serif; }
     #preview .site-footer { margin-top: 1.6rem; padding-top: .8rem; border-top: 1px solid #d5dfd7; font-size: .78rem; opacity: .7; font-family: system-ui, sans-serif; }
-    #preview[data-theme="night"] .post-card { background: #1b232d; border-color: #2a3646; }
-    #preview[data-theme="night"] .site-header, #preview[data-theme="night"] .site-nav, #preview[data-theme="night"] .article-header, #preview[data-theme="night"] .site-footer { border-color: #2b3847; }
-    #preview[data-theme="journal"] .site-header { border-bottom: 2px solid #8a4b2a; text-align: center; }
-    #preview[data-theme="journal"] .post-card { background: #fffcf7; border-color: #e3d5c3; border-radius: .35rem; }
+    #preview[data-theme="night"] .site-header, #preview[data-theme="night"] .toc-box { background: #19222c; border-color: #2a3646; }
+    #preview[data-theme="night"] .post-card, #preview[data-theme="night"] .tag-pill { background: #1b232d; border-color: #2a3646; }
+    #preview[data-theme="night"] .top-nav, #preview[data-theme="night"] .article-header, #preview[data-theme="night"] .archive-group h2, #preview[data-theme="night"] .pager, #preview[data-theme="night"] .site-footer { border-color: #2b3847; }
+    #preview[data-theme="journal"] .top-nav { border-bottom: 2px solid #8a4b2a; }
+    #preview[data-theme="journal"] .site-header { background: #fffcf7; border-color: #e3d5c3; text-align: center; border-radius: .35rem; }
+    #preview[data-theme="journal"] .toc-box { background: #f6ede0; border-color: #e0cfba; border-radius: .35rem; }
+    #preview[data-theme="journal"] .post-card, #preview[data-theme="journal"] .tag-pill { background: #fffcf7; border-color: #e3d5c3; border-radius: .35rem; }
     #preview[data-theme="journal"] .site-footer { text-align: center; border-color: #d5c4b0; }
     #preview h1 { font-size: 1.65rem; margin: 0 0 .5rem; line-height: 1.25; }
     #preview h2 { font-size: 1.25rem; margin: 1.1rem 0 .45rem; line-height: 1.3; }
@@ -651,6 +668,7 @@
             <option value="journal">刊物</option>
           </select>
         </label>
+        <button id="site-settings-btn" type="button" class="sm">站点设置</button>
         <button id="toggle-create-site" type="button" class="sm">新建站点</button>
       </div>
     </div>
@@ -749,6 +767,7 @@
         <input id="post-title" class="editor-title-input" type="text" maxlength="160" placeholder="输入文章标题…" aria-label="文章标题">
         <div class="meta-bar">
           <label class="inline"><input id="post-draft" type="checkbox">草稿</label>
+          <label class="inline">日期 <input id="post-date" type="date" style="padding:.2rem .4rem; font-size:.82rem"></label>
           <label class="tags-field">标签 <input id="post-tags" type="text" placeholder="用逗号分隔，例如：技术, 笔记"></label>
         </div>
         <div class="toolbar" role="toolbar" aria-label="Markdown 格式工具">
@@ -797,6 +816,22 @@
       </div>
     </section>
   </main>
+
+  <!-- Site Settings Modal -->
+  <div id="site-settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="site-settings-title" hidden>
+    <div class="modal-card">
+      <h2 id="site-settings-title">站点信息设置</h2>
+      <form id="site-settings-form" class="form-grid" aria-label="站点信息设置">
+        <label class="form-field">站点名称 <input name="title" type="text" maxlength="160" required></label>
+        <label class="form-field">副标题 / 站点简介 <input name="description" type="text" maxlength="240" placeholder="例如：记录技术探索与读书笔记"></label>
+        <label class="form-field">作者名 <input name="author" type="text" maxlength="80" placeholder="例如：张三"></label>
+        <div class="modal-actions">
+          <button id="cancel-site-settings" type="button">取消</button>
+          <button class="primary">保存设置</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Create Site Modal -->
   <div id="create-site-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="create-site-modal-title" hidden>

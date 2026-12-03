@@ -139,7 +139,7 @@ try {
   assert.match(recoveredArticle, /已保存的测试段落/);
   console.log("Verified all core features and 4 bonus features (themes, media library, history restore, draft/tags/search, import & ZIP export).");
 } finally {
-  stopBrowserPreview();
-  stopPreview();
+  stopBrowserPreview?.();
+  stopPreview?.();
   await rm(directory, { recursive: true, force: true });
 }

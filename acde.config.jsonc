@@ -1,27 +1,203 @@
 {
   "$schema": "./acde.config.schema.json",
-  // A window app: a plain web page (index.html), with an optional backend in server.ts. System features come from
-  // acde:* modules (import { fs } from 'acde:fs'), granted by capabilities. For editor types write
-  // /// <reference types="@acde/api/app" /> (the app modules; shell modules are only for desktops and their own apps).
   "type": "app",
-  "id": "my-app",
-  "label": "My App",
-  // icon: a freedesktop icon name (application-x-executable, accessories-calculator …) or an .svg / .png in the project (like "icon.svg"),
-  // copied into the package at build time.
-  "icon": "application-x-executable",
+  "id": "hugo",
+  "label": "Hugo 站点编辑器",
   "entry": "index.html",
-  // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
-  // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
-  // "fs": { "roots": ["documents"] }
-  // (desktop, documents, downloads, music, pictures, videos).
-  "capabilities": {},
-  // optional: capabilities the app can run without; they are not imported statically but taken with
-  // await import('acde:<name>'), which rejects where the platform lacks them.
-  "optional": [],
-  // services: desktop services the app uses (import 'acde:<name>'); not the name of a system module.
-  "services": [],
-  // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
-  // schemes: the URL schemes whose links it opens (lower case, without the colon).
-  "requests": [],
-  "schemes": []
+  "icon": "text-html",
+  "size": [
+    1080,
+    740
+  ],
+  "backend": {
+    "entry": "src/server.ts",
+    "files": [
+      "src/vendor"
+    ]
+  },
+  "capabilities": { "openFiles": true },
+  "actions": [
+    {
+      "name": "list_sites",
+      "description": "列出当前所有 Hugo 站点及各自的 ID、名称和主题。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "theme": { "type": "string" }
+              },
+              "required": ["id", "title", "theme"]
+            }
+          }
+        },
+        "required": ["sites"]
+      },
+      "annotations": {
+        "toolRisk": "readOnly"
+      }
+    },
+    {
+      "name": "create_site",
+      "description": "在 Hugo 中使用随包主题新建站点。返回站点 ID。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "站点名称"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "paper",
+              "night",
+              "journal"
+            ],
+            "description": "随包主题：paper（纸页）、night（墨夜）或 journal（刊物）"
+          }
+        },
+        "required": [
+          "title",
+          "theme"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "theme": { "type": "string" }
+        },
+        "required": ["id", "title", "theme"]
+      },
+      "annotations": {
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "create_article",
+      "description": "新建并保存 Markdown 文章，支持可选标签和草稿标记。可指定站点 ID，默认使用当前站点。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "description": "站点 ID"
+          },
+          "title": {
+            "type": "string",
+            "description": "文章标题"
+          },
+          "markdown": {
+            "type": "string",
+            "description": "Markdown 正文"
+          },
+          "draft": {
+            "type": "boolean",
+            "description": "是否为草稿，默认 false"
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "文章标签列表"
+          }
+        },
+        "required": [
+          "title",
+          "markdown"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" }
+        },
+        "required": ["id", "title"]
+      },
+      "annotations": {
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "update_article",
+      "description": "更新指定文章（或当前文章）的完整 Markdown 内容，自动保存历史快照并刷新实时预览。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "description": "站点 ID，默认使用当前站点"
+          },
+          "articleId": {
+            "type": "string",
+            "description": "文章 ID（以 .md 结尾），默认使用当前文章"
+          },
+          "source": {
+            "type": "string",
+            "description": "包含 frontmatter 的完整 Markdown 文本"
+          }
+        },
+        "required": ["source"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "revision": { "type": "string" }
+        },
+        "required": ["id", "title", "revision"]
+      },
+      "annotations": {
+        "toolRisk": "risky"
+      }
+    },
+    {
+      "name": "build_site",
+      "description": "构建静态网站并在应用内打开预览，同时提供 ZIP 导出地址。可指定站点 ID，默认使用当前站点。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "description": "站点 ID"
+          },
+          "includeDrafts": {
+            "type": "boolean",
+            "description": "是否在静态构建中包含草稿，默认 false"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "buildId": { "type": "string" },
+          "zipUrl": { "type": "string" }
+        },
+        "required": ["path", "buildId", "zipUrl"]
+      },
+      "annotations": {
+        "toolRisk": "risky"
+      }
+    }
+  ]
 }

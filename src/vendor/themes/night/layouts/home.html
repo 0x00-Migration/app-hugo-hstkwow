@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Site.Title }}</title>
+  <link rel="stylesheet" href="{{ "site.css" | relURL }}">
+</head>
+<body><main data-theme="night">
+  <header class="site-header">
+    <h1>{{ .Site.Title }}</h1>
+    <p class="lead">共 {{ len .Site.RegularPages }} 篇文章 · 基于 Hugo 构建</p>
+  </header>
+  <section class="post-list">
+  {{ range .Site.RegularPages.ByTitle }}
+  <article class="post-card">
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }} <span class="badge">草稿</span>{{ end }}</h2>
+    <p class="post-meta">约 {{ .WordCount }} 字 · 阅读 {{ .ReadingTime }} 分钟</p>
+    {{ with .Params.tags }}<p class="tags">{{ range . }}<span class="tag">#{{ . }}</span>{{ end }}</p>{{ end }}
+    <p class="summary">{{ .Summary | plainify | truncate 110 }}</p>
+    <p class="read-more"><a href="{{ .RelPermalink }}">阅读全文 →</a></p>
+  </article>
+  {{ else }}<p class="summary">保存第一篇文章后，它会出现在这里。</p>{{ end }}
+  </section>
+  <footer class="site-footer">{{ .Site.Title }} · Powered by Hugo</footer>
+</main></body>
+</html>

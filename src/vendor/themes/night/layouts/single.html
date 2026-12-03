@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }} · {{ .Site.Title }}</title>
+  <link rel="stylesheet" href="{{ "site.css" | relURL }}">
+</head>
+<body><main data-theme="night">
+  <nav class="site-nav"><a href="{{ .Site.Home.RelPermalink }}">← 返回 {{ .Site.Title }}</a></nav>
+  <article data-revision="{{ with .File }}{{ readFile (path.Join "content" .Path) | sha256 }}{{ end }}">
+    <header class="article-header">
+      <h1>{{ .Title }}{{ if .Draft }} <span class="badge">草稿</span>{{ end }}</h1>
+      <p class="post-meta">约 {{ .WordCount }} 字 · 预计阅读 {{ .ReadingTime }} 分钟</p>
+      {{ with .Params.tags }}<p class="tags">{{ range . }}<span class="tag">#{{ . }}</span>{{ end }}</p>{{ end }}
+    </header>
+    {{ .Content }}
+  </article>
+  <footer class="site-footer"><a href="{{ .Site.Home.RelPermalink }}">返回首页</a> · {{ .Site.Title }}</footer>
+</main></body>
+</html>

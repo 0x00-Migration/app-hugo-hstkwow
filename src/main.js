@@ -1179,8 +1179,8 @@ registerAction("list_sites", async (_args, signal) => {
   return { sites: list };
 });
 
-registerAction("create_site", async ({ title, theme }, signal) => {
-  const created = await api("", "POST", { title, theme }, signal);
+registerAction("create_site", async ({ title, theme, description, author }, signal) => {
+  const created = await api("", "POST", { title, theme, description, author }, signal);
   await loadSite(created.id);
   say("站点已创建。");
   return created;

@@ -66,6 +66,14 @@
               "journal"
             ],
             "description": "随包主题：paper（纸页）、night（墨夜）或 journal（刊物）"
+          },
+          "description": {
+            "type": "string",
+            "description": "可选，站点副标题或简介"
+          },
+          "author": {
+            "type": "string",
+            "description": "可选，站点作者名"
           }
         },
         "required": [

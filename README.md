@@ -75,3 +75,7 @@ bash scripts/build-release.sh
 ```
 
 脚本构建 `.acde/`，其中包含 Hugo Linux x86_64 二进制、三套随包主题和上游许可证。
+
+## 许可证
+
+本仓库原创的 Dopame 移植代码采用 [MIT 许可证](LICENSE)。随包分发的 Hugo 二进制适用随附的上游 Apache-2.0 许可证。

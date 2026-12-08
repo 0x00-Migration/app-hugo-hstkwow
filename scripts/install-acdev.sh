@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version=1.2.3
+version=1.2.3-ces.7
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 curl --fail --silent --show-error --location --retry 2 \
-  https://dl.0x00.community/agentcomputer/acdev/install.sh -o "$work/install.sh"
+  https://dl.0x00.community/ces/acdev/ces-7/install.sh -o "$work/install.sh"
 
 # The 1.2.3 archive has an acdev binary. The current installer expects acde.
 # Preserve the official archive downloads and checksum verification.

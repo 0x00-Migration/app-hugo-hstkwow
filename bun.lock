@@ -5,14 +5,14 @@
     "": {
       "name": "my-app",
       "devDependencies": {
-        "@acde/api": "https://pkgs.dopame.ai/acdev/1.2.3/acde-api-1.2.3.tar.gz",
+        "@acde/api": "file:./.acde-sdk",
         "@types/bun": "1.4.5",
         "typescript": "7.0.2",
       },
     },
   },
   "packages": {
-    "@acde/api": ["@acde/api@https://pkgs.dopame.ai/acdev/1.2.3/acde-api-1.2.3.tar.gz", {}, "sha512-sfVCRiyn9MTWLG8Un+dz+EMwly+qp0SUuPNCaJseRqsUVWm4amzQCN5gHCSgH9qWfwD6fvpmMdU6rVDMUsw4cw=="],
+    "@acde/api": ["@acde/api@file:.acde-sdk", {}],
 
     "@types/bun": ["@types/bun@1.4.5", "https://registry.npmmirror.com/@types/bun/-/bun-1.4.5.tgz", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
